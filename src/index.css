@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply box-border;
+  }
+  
+  body {
+    @apply font-sans antialiased;
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+  }
+  
+  html {
+    @apply scroll-smooth;
+  }
+  
+  #root {
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .glass-effect {
+    @apply backdrop-blur-md bg-white/10 border border-white/20;
+  }
+  
+  .card-shadow {
+    @apply shadow-lg shadow-black/10;
+  }
+  
+  .btn-primary {
+    @apply px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+  }
+  
+  .btn-secondary {
+    @apply px-4 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2;
+  }
+  
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  /* Smooth theme transitions */
+  .theme-transition {
+    transition: background 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  /* Prevent flash of unstyled content */
+  .loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
+    z-index: 9999;
+    opacity: 1;
+    transition: opacity 0.5s ease-out;
+  }
+  
+  .loading-overlay.fade-out {
+    opacity: 0;
+    pointer-events: none;
+  }
+  
+  /* Map Styling */
+  .leaflet-container {
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
+  
+  .leaflet-control-container {
+    filter: invert(1) hue-rotate(180deg);
+  }
+  
+  .leaflet-popup-content-wrapper {
+    background: rgba(0, 0, 0, 0.8) !important;
+    color: white !important;
+    border-radius: 8px !important;
+  }
+  
+  .leaflet-popup-tip {
+    background: rgba(0, 0, 0, 0.8) !important;
+  }
+  
+  /* Wind Arrow Styling */
+  .wind-arrow {
+    background: transparent !important;
+    border: none !important;
+  }
+  
+  /* Custom Slider */
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  
+  .slider::-moz-range-thumb {
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    border: 2px solid white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+}
