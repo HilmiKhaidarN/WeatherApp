@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useWeather } from '../hooks/useWeather'
+import { useTheme } from '../contexts/ThemeContext'
 import SearchBar from '../components/SearchBar'
 import WeatherCard from '../components/WeatherCard'
 import ForecastHourly from '../components/ForecastHourly'
@@ -8,10 +9,11 @@ import AQICard from '../components/AQICard'
 import WeatherRadar from '../components/WeatherRadar'
 import AnalyticsDashboard from '../components/AnalyticsDashboard'
 import Loader, { SkeletonCard, SkeletonForecast } from '../components/Loader'
-import { LocationIcon, HeartIcon, LanguageIcon, TemperatureIcon } from '../components/Icons'
+import { LocationIcon, HeartIcon, LanguageIcon, TemperatureIcon, SunIcon, MoonIcon } from '../components/Icons'
 import { isDay } from '../utils/formatDate'
 
-const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, isInitialLoad }) => {
+const Home = ({ onWeatherChange, language, unit, onLanguageToggle, onUnitToggle, isInitialLoad, weatherCondition }) => {
+  const theme = useTheme()
   const {
     currentWeather,
     forecast,
@@ -49,7 +51,9 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
       fahrenheit: 'Fahrenheit',
       overview: 'Overview',
       radar: 'Weather Radar',
-      analytics: 'Analytics'
+      analytics: 'Analytics',
+      lightMode: 'Light Mode',
+      darkMode: 'Dark Mode'
     },
     id: {
       title: 'Aplikasi Cuaca',
@@ -69,23 +73,25 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
       fahrenheit: 'Fahrenheit',
       overview: 'Ringkasan',
       radar: 'Radar Cuaca',
-      analytics: 'Analitik'
+      analytics: 'Analitik',
+      lightMode: 'Mode Terang',
+      darkMode: 'Mode Gelap'
     }
   }
 
   const t = texts[language]
 
-  // Update theme when weather changes
+  // Update weather condition when weather changes
   useEffect(() => {
-    if (currentWeather && onThemeChange) {
+    if (currentWeather && onWeatherChange) {
       const isDayTime = isDay(
         Math.floor(Date.now() / 1000),
         currentWeather.sys.sunrise,
         currentWeather.sys.sunset
       )
-      onThemeChange(currentWeather.weather[0].main, isDayTime)
+      onWeatherChange(currentWeather.weather[0].main, isDayTime)
     }
-  }, [currentWeather, onThemeChange])
+  }, [currentWeather, onWeatherChange])
 
   // Save favorites to localStorage
   useEffect(() => {
@@ -118,14 +124,14 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="glass-effect rounded-2xl p-8 text-center max-w-md w-full">
+      <div className={`min-h-screen flex items-center justify-center p-4 ${theme.colors.background}`}>
+        <div className={`rounded-2xl p-8 text-center max-w-md w-full ${theme.colors.glass}`}>
           <div className="text-6xl mb-4">⚠️</div>
-          <h2 className="text-2xl font-bold text-white mb-4">{t.error}</h2>
-          <p className="text-white/80 mb-6">{error}</p>
+          <h2 className={`text-2xl font-bold mb-4 ${theme.colors.text.primary}`}>{t.error}</h2>
+          <p className={`mb-6 ${theme.colors.text.secondary}`}>{error}</p>
           <button
             onClick={fetchWeatherByLocation}
-            className="btn-primary w-full"
+            className={`w-full px-4 py-2 rounded-lg transition-colors duration-200 ${theme.colors.button.primary}`}
           >
             {t.retry}
           </button>
@@ -135,13 +141,13 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
   }
 
   return (
-    <div className="min-h-screen p-4">
+    <div className={`min-h-screen p-4 ${theme.colors.background}`}>
       {/* Loading Overlay - hanya muncul saat initial load */}
       {isInitialLoad && loading && (
         <div className="loading-overlay flex items-center justify-center">
           <div className="text-center">
-            <div className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-white/80 text-lg">
+            <div className={`w-12 h-12 border-4 border-current/30 border-t-current rounded-full animate-spin mx-auto mb-4 ${theme.colors.text.primary}`}></div>
+            <p className={`text-lg ${theme.colors.text.secondary}`}>
               {language === 'en' ? 'Loading weather data...' : 'Memuat data cuaca...'}
             </p>
           </div>
@@ -151,7 +157,7 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <header className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white mb-4">{t.title}</h1>
+          <h1 className={`text-4xl font-bold mb-4 ${theme.colors.text.primary}`}>{t.title}</h1>
           
           {/* Search Bar */}
           <div className="flex justify-center mb-6">
@@ -167,7 +173,7 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
           <div className="flex flex-wrap justify-center gap-4 mb-6">
             <button
               onClick={fetchWeatherByLocation}
-              className="btn-secondary flex items-center space-x-2"
+              className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors duration-200 ${theme.colors.button.secondary}`}
               disabled={loading}
             >
               <LocationIcon className="w-4 h-4" />
@@ -177,8 +183,10 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
             {location && (
               <button
                 onClick={isFavorite ? () => removeFromFavorites(location.name) : addToFavorites}
-                className={`btn-secondary flex items-center space-x-2 ${
-                  isFavorite ? 'bg-red-500 hover:bg-red-600 text-white' : ''
+                className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors duration-200 ${
+                  isFavorite 
+                    ? 'bg-red-500 hover:bg-red-600 text-white border border-red-500' 
+                    : theme.colors.button.secondary
                 }`}
               >
                 <HeartIcon className="w-4 h-4" filled={isFavorite} />
@@ -188,7 +196,7 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
 
             <button
               onClick={onLanguageToggle}
-              className="btn-secondary flex items-center space-x-2"
+              className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors duration-200 ${theme.colors.button.secondary}`}
             >
               <LanguageIcon className="w-4 h-4" />
               <span>{language === 'en' ? 'ID' : 'EN'}</span>
@@ -196,22 +204,36 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
 
             <button
               onClick={onUnitToggle}
-              className="btn-secondary flex items-center space-x-2"
+              className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors duration-200 ${theme.colors.button.secondary}`}
             >
               <TemperatureIcon className="w-4 h-4" />
               <span>{unit === 'metric' ? '°F' : '°C'}</span>
+            </button>
+
+            {/* Theme Toggle Button */}
+            <button
+              onClick={theme.toggleTheme}
+              className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors duration-200 ${theme.colors.button.secondary}`}
+              title={theme.isDarkMode ? t.lightMode : t.darkMode}
+            >
+              {theme.isDarkMode ? (
+                <SunIcon className="w-4 h-4" />
+              ) : (
+                <MoonIcon className="w-4 h-4" />
+              )}
+              <span>{theme.isDarkMode ? t.lightMode : t.darkMode}</span>
             </button>
           </div>
 
           {/* Tab Navigation */}
           <div className="flex justify-center mb-6">
-            <div className="glass-effect rounded-xl p-1 flex space-x-1">
+            <div className={`rounded-xl p-1 flex space-x-1 ${theme.colors.glass}`}>
               <button
                 onClick={() => setActiveTab('overview')}
                 className={`px-6 py-2 rounded-lg transition-all duration-200 ${
                   activeTab === 'overview'
-                    ? 'bg-white/20 text-white font-medium'
-                    : 'text-white/70 hover:text-white hover:bg-white/10'
+                    ? `${theme.colors.button.active} font-medium`
+                    : `${theme.colors.text.muted} hover:${theme.colors.text.primary} hover:${theme.colors.card.hover}`
                 }`}
               >
                 {t.overview}
@@ -220,8 +242,8 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
                 onClick={() => setActiveTab('radar')}
                 className={`px-6 py-2 rounded-lg transition-all duration-200 ${
                   activeTab === 'radar'
-                    ? 'bg-white/20 text-white font-medium'
-                    : 'text-white/70 hover:text-white hover:bg-white/10'
+                    ? `${theme.colors.button.active} font-medium`
+                    : `${theme.colors.text.muted} hover:${theme.colors.text.primary} hover:${theme.colors.card.hover}`
                 }`}
               >
                 {t.radar}
@@ -230,8 +252,8 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
                 onClick={() => setActiveTab('analytics')}
                 className={`px-6 py-2 rounded-lg transition-all duration-200 ${
                   activeTab === 'analytics'
-                    ? 'bg-white/20 text-white font-medium'
-                    : 'text-white/70 hover:text-white hover:bg-white/10'
+                    ? `${theme.colors.button.active} font-medium`
+                    : `${theme.colors.text.muted} hover:${theme.colors.text.primary} hover:${theme.colors.card.hover}`
                 }`}
               >
                 {t.analytics}
@@ -241,14 +263,14 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
 
           {/* Favorites */}
           {favorites.length > 0 && (
-            <div className="glass-effect rounded-xl p-4 mb-6">
-              <h3 className="text-white font-medium mb-3">{t.favorites}</h3>
+            <div className={`rounded-xl p-4 mb-6 ${theme.colors.glass}`}>
+              <h3 className={`font-medium mb-3 ${theme.colors.text.primary}`}>{t.favorites}</h3>
               <div className="flex flex-wrap justify-center gap-2">
                 {favorites.map(favorite => (
                   <button
                     key={favorite.name}
                     onClick={() => loadFavoriteCity(favorite)}
-                    className="px-3 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-white text-sm transition-colors duration-200"
+                    className={`px-3 py-1 rounded-lg text-sm transition-colors duration-200 ${theme.colors.card.primary} ${theme.colors.card.hover} ${theme.colors.text.primary}`}
                   >
                     {favorite.name}
                   </button>
@@ -337,7 +359,7 @@ const Home = ({ onThemeChange, language, unit, onLanguageToggle, onUnitToggle, i
         )}
 
         {/* Footer */}
-        <footer className="text-center mt-12 text-white/60 text-sm">
+        <footer className={`text-center mt-12 text-sm ${theme.colors.text.muted}`}>
           <p>Weather data provided by OpenWeatherMap</p>
           <p className="mt-2">© 2026 Weather App. Hilmi Khaidar N</p>
         </footer>

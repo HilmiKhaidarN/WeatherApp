@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useTheme } from '../contexts/ThemeContext'
 import { SearchIcon } from './Icons'
 
 const SearchBar = ({ onSearch, onCitySelect, searchCities, language = 'en' }) => {
+  const theme = useTheme()
   const [query, setQuery] = useState('')
   const [suggestions, setSuggestions] = useState([])
   const [isOpen, setIsOpen] = useState(false)
@@ -99,21 +101,21 @@ const SearchBar = ({ onSearch, onCitySelect, searchCities, language = 'en' }) =>
             onKeyDown={handleKeyDown}
             onFocus={() => suggestions.length > 0 && setIsOpen(true)}
             placeholder={t.placeholder}
-            className="w-full px-4 py-3 pl-12 pr-4 glass-effect rounded-xl text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30 transition-all duration-200"
+            className={`w-full px-4 py-3 pl-12 pr-4 rounded-xl transition-all duration-200 focus:outline-none focus:ring-2 ${theme.colors.glass} ${theme.colors.text.primary} ${theme.isDarkMode ? 'placeholder-white/60 focus:ring-white/30' : 'placeholder-gray-500 focus:ring-black/30'}`}
             aria-label={t.placeholder}
           />
           <div className="absolute left-4 top-1/2 transform -translate-y-1/2">
-            <SearchIcon className="w-5 h-5 text-white/60" />
+            <SearchIcon className={`w-5 h-5 ${theme.colors.text.muted}`} />
           </div>
         </div>
       </form>
 
       {/* Suggestions Dropdown */}
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 mt-2 glass-effect rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto">
+        <div className={`absolute top-full left-0 right-0 mt-2 rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto ${theme.colors.glass}`}>
           {loading ? (
-            <div className="p-4 text-center text-white/60">
-              <div className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+            <div className={`p-4 text-center ${theme.colors.text.muted}`}>
+              <div className={`inline-block w-4 h-4 border-2 rounded-full animate-spin mr-2 ${theme.isDarkMode ? 'border-white/30 border-t-white' : 'border-black/30 border-t-black'}`}></div>
               {t.searching}
             </div>
           ) : suggestions.length > 0 ? (
@@ -122,23 +124,23 @@ const SearchBar = ({ onSearch, onCitySelect, searchCities, language = 'en' }) =>
                 <li key={`${city.lat}-${city.lon}-${index}`}>
                   <button
                     onClick={() => handleCitySelect(city)}
-                    className="w-full px-4 py-3 text-left hover:bg-white/10 transition-colors duration-150 text-white focus:outline-none focus:bg-white/10"
+                    className={`w-full px-4 py-3 text-left transition-colors duration-150 focus:outline-none ${theme.colors.text.primary} ${theme.colors.card.hover}`}
                   >
                     <div className="font-medium">{city.name}</div>
                     {city.state && (
-                      <div className="text-sm text-white/60">
+                      <div className={`text-sm ${theme.colors.text.muted}`}>
                         {city.state}, {city.country}
                       </div>
                     )}
                     {!city.state && city.country && (
-                      <div className="text-sm text-white/60">{city.country}</div>
+                      <div className={`text-sm ${theme.colors.text.muted}`}>{city.country}</div>
                     )}
                   </button>
                 </li>
               ))}
             </ul>
           ) : query.trim().length >= 2 ? (
-            <div className="p-4 text-center text-white/60">
+            <div className={`p-4 text-center ${theme.colors.text.muted}`}>
               {t.noResults}
             </div>
           ) : null}

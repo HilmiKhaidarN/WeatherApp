@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { useTheme } from '../contexts/ThemeContext'
 import { Line, Bar, Doughnut, Radar } from 'react-chartjs-2'
 import {
   Chart as ChartJS,
@@ -30,6 +31,7 @@ ChartJS.register(
 )
 
 const AnalyticsDashboard = ({ currentWeather, forecast, location, language = 'en', unit = 'metric' }) => {
+  const theme = useTheme()
   const [timeRange, setTimeRange] = useState('7d') // 7d, 30d, 1y
   const [selectedMetric, setSelectedMetric] = useState('temperature')
   const [historicalData, setHistoricalData] = useState(null)
@@ -124,9 +126,9 @@ const AnalyticsDashboard = ({ currentWeather, forecast, location, language = 'en
 
   if (!historicalData || !currentWeather) {
     return (
-      <div className="glass-effect rounded-2xl p-6 card-shadow animate-slide-up">
-        <div className="text-center text-white/60">
-          <div className="w-8 h-8 border-2 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-4"></div>
+      <div className={`rounded-2xl p-6 card-shadow animate-slide-up ${theme.colors.glass}`}>
+        <div className={`text-center ${theme.colors.text.muted}`}>
+          <div className={`w-8 h-8 border-2 rounded-full animate-spin mx-auto mb-4 ${theme.isDarkMode ? 'border-white/30 border-t-white' : 'border-black/30 border-t-black'}`}></div>
           <p>Loading analytics data...</p>
         </div>
       </div>
@@ -140,26 +142,34 @@ const AnalyticsDashboard = ({ currentWeather, forecast, location, language = 'en
     plugins: {
       legend: {
         labels: {
-          color: 'rgba(255, 255, 255, 0.8)',
+          color: theme.isDarkMode ? 'rgba(255, 255, 255, 0.8)' : 'rgba(0, 0, 0, 0.8)',
           font: { size: 12 }
         }
       },
       tooltip: {
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        titleColor: 'white',
-        bodyColor: 'white',
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        backgroundColor: theme.isDarkMode ? 'rgba(0, 0, 0, 0.8)' : 'rgba(255, 255, 255, 0.9)',
+        titleColor: theme.isDarkMode ? 'white' : 'black',
+        bodyColor: theme.isDarkMode ? 'white' : 'black',
+        borderColor: theme.isDarkMode ? 'rgba(255, 255, 255, 0.2)' : 'rgba(0, 0, 0, 0.2)',
         borderWidth: 1
       }
     },
     scales: {
       x: {
-        grid: { color: 'rgba(255, 255, 255, 0.1)' },
-        ticks: { color: 'rgba(255, 255, 255, 0.7)', font: { size: 11 } }
+        grid: { 
+          color: theme.isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)' 
+        },
+        ticks: { 
+          color: theme.isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)' 
+        }
       },
       y: {
-        grid: { color: 'rgba(255, 255, 255, 0.1)' },
-        ticks: { color: 'rgba(255, 255, 255, 0.7)', font: { size: 11 } }
+        grid: { 
+          color: theme.isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)' 
+        },
+        ticks: { 
+          color: theme.isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)' 
+        }
       }
     }
   }
@@ -248,69 +258,69 @@ const AnalyticsDashboard = ({ currentWeather, forecast, location, language = 'en
   return (
     <div className="space-y-6">
       {/* Header & Controls */}
-      <div className="glass-effect rounded-2xl p-6 card-shadow">
+      <div className={`rounded-2xl p-6 card-shadow ${theme.colors.glass}`}>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
-          <h2 className="text-2xl font-bold text-white mb-4 md:mb-0">{t.title}</h2>
+          <h2 className={`text-2xl font-bold mb-4 md:mb-0 ${theme.colors.text.primary}`}>{t.title}</h2>
           
           <div className="flex flex-wrap gap-3">
             {/* Time Range Selector */}
             <select
               value={timeRange}
               onChange={(e) => setTimeRange(e.target.value)}
-              className="px-4 py-2 bg-white/10 text-white rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30"
+              className={`px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${theme.colors.card.primary} ${theme.colors.text.primary} ${theme.isDarkMode ? 'border-white/20 focus:ring-white/30' : 'border-black/20 focus:ring-black/30'}`}
             >
-              <option value="7d" className="bg-gray-800">{t.last7Days}</option>
-              <option value="30d" className="bg-gray-800">{t.last30Days}</option>
-              <option value="1y" className="bg-gray-800">{t.lastYear}</option>
+              <option value="7d" className={theme.isDarkMode ? 'bg-gray-800' : 'bg-gray-200'}>{t.last7Days}</option>
+              <option value="30d" className={theme.isDarkMode ? 'bg-gray-800' : 'bg-gray-200'}>{t.last30Days}</option>
+              <option value="1y" className={theme.isDarkMode ? 'bg-gray-800' : 'bg-gray-200'}>{t.lastYear}</option>
             </select>
 
             {/* Metric Selector */}
             <select
               value={selectedMetric}
               onChange={(e) => setSelectedMetric(e.target.value)}
-              className="px-4 py-2 bg-white/10 text-white rounded-lg border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/30"
+              className={`px-4 py-2 rounded-lg border focus:outline-none focus:ring-2 ${theme.colors.card.primary} ${theme.colors.text.primary} ${theme.isDarkMode ? 'border-white/20 focus:ring-white/30' : 'border-black/20 focus:ring-black/30'}`}
             >
-              <option value="temperature" className="bg-gray-800">{t.temperature}</option>
-              <option value="humidity" className="bg-gray-800">{t.humidity}</option>
-              <option value="pressure" className="bg-gray-800">{t.pressure}</option>
-              <option value="windSpeed" className="bg-gray-800">{t.windSpeed}</option>
+              <option value="temperature" className={theme.isDarkMode ? 'bg-gray-800' : 'bg-gray-200'}>{t.temperature}</option>
+              <option value="humidity" className={theme.isDarkMode ? 'bg-gray-800' : 'bg-gray-200'}>{t.humidity}</option>
+              <option value="pressure" className={theme.isDarkMode ? 'bg-gray-800' : 'bg-gray-200'}>{t.pressure}</option>
+              <option value="windSpeed" className={theme.isDarkMode ? 'bg-gray-800' : 'bg-gray-200'}>{t.windSpeed}</option>
             </select>
           </div>
         </div>
 
         {/* Key Statistics */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-          <StatCard label={t.avgTemp} value={`${stats.avgTemp}${tempUnit}`} color="text-blue-300" />
-          <StatCard label={t.maxTemp} value={`${stats.maxTemp}${tempUnit}`} color="text-red-300" />
-          <StatCard label={t.minTemp} value={`${stats.minTemp}${tempUnit}`} color="text-cyan-300" />
-          <StatCard label={t.totalRain} value={`${stats.totalRain}mm`} color="text-blue-400" />
-          <StatCard label={t.rainyDays} value={`${stats.rainyDays}`} color="text-indigo-300" />
-          <StatCard label={t.avgHumidity} value={`${stats.avgHumidity}%`} color="text-green-300" />
-          <StatCard label={t.avgPressure} value={`${stats.avgPressure}hPa`} color="text-yellow-300" />
+          <StatCard label={t.avgTemp} value={`${stats.avgTemp}${tempUnit}`} color={theme.colors.text.accent} theme={theme} />
+          <StatCard label={t.maxTemp} value={`${stats.maxTemp}${tempUnit}`} color={theme.colors.text.accent} theme={theme} />
+          <StatCard label={t.minTemp} value={`${stats.minTemp}${tempUnit}`} color={theme.colors.text.accent} theme={theme} />
+          <StatCard label={t.totalRain} value={`${stats.totalRain}mm`} color={theme.colors.text.accent} theme={theme} />
+          <StatCard label={t.rainyDays} value={`${stats.rainyDays}`} color={theme.colors.text.accent} theme={theme} />
+          <StatCard label={t.avgHumidity} value={`${stats.avgHumidity}%`} color={theme.colors.text.accent} theme={theme} />
+          <StatCard label={t.avgPressure} value={`${stats.avgPressure}hPa`} color={theme.colors.text.accent} theme={theme} />
         </div>
       </div>
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Temperature Trend */}
-        <div className="glass-effect rounded-2xl p-6 card-shadow">
-          <h3 className="text-lg font-semibold text-white mb-4">{t.temperatureTrend}</h3>
+        <div className={`rounded-2xl p-6 card-shadow ${theme.colors.glass}`}>
+          <h3 className={`text-lg font-semibold mb-4 ${theme.colors.text.primary}`}>{t.temperatureTrend}</h3>
           <div className="h-64">
             <Line data={temperatureData} options={chartOptions} />
           </div>
         </div>
 
         {/* Precipitation Analysis */}
-        <div className="glass-effect rounded-2xl p-6 card-shadow">
-          <h3 className="text-lg font-semibold text-white mb-4">{t.precipitationAnalysis}</h3>
+        <div className={`rounded-2xl p-6 card-shadow ${theme.colors.glass}`}>
+          <h3 className={`text-lg font-semibold mb-4 ${theme.colors.text.primary}`}>{t.precipitationAnalysis}</h3>
           <div className="h-64">
             <Bar data={precipitationData} options={chartOptions} />
           </div>
         </div>
 
         {/* Weather Distribution */}
-        <div className="glass-effect rounded-2xl p-6 card-shadow">
-          <h3 className="text-lg font-semibold text-white mb-4">{t.weatherDistribution}</h3>
+        <div className={`rounded-2xl p-6 card-shadow ${theme.colors.glass}`}>
+          <h3 className={`text-lg font-semibold mb-4 ${theme.colors.text.primary}`}>{t.weatherDistribution}</h3>
           <div className="h-64">
             <Doughnut 
               data={weatherDistributionData} 
@@ -330,8 +340,8 @@ const AnalyticsDashboard = ({ currentWeather, forecast, location, language = 'en
         </div>
 
         {/* Climate Overview */}
-        <div className="glass-effect rounded-2xl p-6 card-shadow">
-          <h3 className="text-lg font-semibold text-white mb-4">{t.climateOverview}</h3>
+        <div className={`rounded-2xl p-6 card-shadow ${theme.colors.glass}`}>
+          <h3 className={`text-lg font-semibold mb-4 ${theme.colors.text.primary}`}>{t.climateOverview}</h3>
           <div className="h-64">
             <Radar 
               data={climateData} 
@@ -339,10 +349,10 @@ const AnalyticsDashboard = ({ currentWeather, forecast, location, language = 'en
                 ...chartOptions,
                 scales: {
                   r: {
-                    grid: { color: 'rgba(255, 255, 255, 0.1)' },
-                    angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                    grid: { color: theme.isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)' },
+                    angleLines: { color: theme.isDarkMode ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)' },
                     ticks: { 
-                      color: 'rgba(255, 255, 255, 0.7)',
+                      color: theme.isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.7)',
                       backdropColor: 'transparent'
                     }
                   }
@@ -354,18 +364,20 @@ const AnalyticsDashboard = ({ currentWeather, forecast, location, language = 'en
       </div>
 
       {/* Insights Panel */}
-      <div className="glass-effect rounded-2xl p-6 card-shadow">
-        <h3 className="text-lg font-semibold text-white mb-4">{t.insights}</h3>
+      <div className={`rounded-2xl p-6 card-shadow ${theme.colors.glass}`}>
+        <h3 className={`text-lg font-semibold mb-4 ${theme.colors.text.primary}`}>{t.insights}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <InsightCard
             title="Temperature Trend"
             insight={`Average temperature has ${stats.avgTemp > 25 ? 'increased' : 'decreased'} compared to seasonal norms`}
             trend={stats.avgTemp > 25 ? 'up' : 'down'}
+            theme={theme}
           />
           <InsightCard
             title="Precipitation Pattern"
             insight={`${stats.rainyDays} rainy days recorded with ${stats.totalRain}mm total rainfall`}
             trend={stats.totalRain > 50 ? 'up' : 'down'}
+            theme={theme}
           />
         </div>
       </div>
@@ -373,22 +385,22 @@ const AnalyticsDashboard = ({ currentWeather, forecast, location, language = 'en
   )
 }
 
-const StatCard = ({ label, value, color }) => (
-  <div className="text-center p-3 bg-white/5 rounded-lg">
-    <p className="text-white/60 text-xs mb-1">{label}</p>
+const StatCard = ({ label, value, color, theme }) => (
+  <div className={`text-center p-3 rounded-lg ${theme.colors.card.primary}`}>
+    <p className={`text-xs mb-1 ${theme.colors.text.muted}`}>{label}</p>
     <p className={`font-bold text-lg ${color}`}>{value}</p>
   </div>
 )
 
-const InsightCard = ({ title, insight, trend }) => (
-  <div className="p-4 bg-white/5 rounded-lg">
+const InsightCard = ({ title, insight, trend, theme }) => (
+  <div className={`p-4 rounded-lg ${theme.colors.card.primary}`}>
     <div className="flex items-center justify-between mb-2">
-      <h4 className="text-white font-medium">{title}</h4>
+      <h4 className={`font-medium ${theme.colors.text.primary}`}>{title}</h4>
       <span className={`text-sm ${trend === 'up' ? 'text-green-400' : 'text-blue-400'}`}>
         {trend === 'up' ? '↗️' : '↘️'}
       </span>
     </div>
-    <p className="text-white/70 text-sm">{insight}</p>
+    <p className={`text-sm ${theme.colors.text.secondary}`}>{insight}</p>
   </div>
 )
 

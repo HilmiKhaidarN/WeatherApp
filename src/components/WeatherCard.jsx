@@ -1,9 +1,12 @@
 import React from 'react'
+import { useTheme } from '../contexts/ThemeContext'
 import { getWeatherIcon, getWindDirection } from '../utils/weatherTheme'
 import { formatTime, isDay } from '../utils/formatDate'
 import { HumidityIcon, WindIcon, PressureIcon, VisibilityIcon, SunriseIcon, SunsetIcon } from './Icons'
 
 const WeatherCard = ({ weather, language = 'en', unit = 'metric' }) => {
+  const theme = useTheme()
+  
   if (!weather) return null
 
   const texts = {
@@ -45,7 +48,7 @@ const WeatherCard = ({ weather, language = 'en', unit = 'metric' }) => {
     : (weather.visibility * 0.000621371).toFixed(1)
 
   return (
-    <div className="glass-effect rounded-2xl p-6 card-shadow animate-fade-in">
+    <div className={`rounded-2xl p-6 card-shadow animate-fade-in ${theme.colors.glass}`}>
       {/* Main Weather Info */}
       <div className="text-center mb-6">
         <div className="flex items-center justify-center mb-4">
@@ -56,15 +59,15 @@ const WeatherCard = ({ weather, language = 'en', unit = 'metric' }) => {
           />
         </div>
         
-        <h2 className="text-3xl font-bold text-white mb-2">
+        <h2 className={`text-3xl font-bold mb-2 ${theme.colors.text.primary}`}>
           {Math.round(weather.main.temp)}{tempUnit}
         </h2>
         
-        <p className="text-white/80 text-lg capitalize mb-2">
+        <p className={`text-lg capitalize mb-2 ${theme.colors.text.secondary}`}>
           {weather.weather[0].description}
         </p>
         
-        <p className="text-white/60 text-sm">
+        <p className={`text-sm ${theme.colors.text.muted}`}>
           {t.feelsLike} {Math.round(weather.main.feels_like)}{tempUnit}
         </p>
       </div>
@@ -72,44 +75,48 @@ const WeatherCard = ({ weather, language = 'en', unit = 'metric' }) => {
       {/* Weather Details Grid */}
       <div className="grid grid-cols-2 gap-4 mb-6">
         <WeatherDetail
-          icon={<HumidityIcon className="w-5 h-5 text-blue-300" />}
+          icon={<HumidityIcon className={`w-5 h-5 ${theme.colors.icon}`} />}
           label={t.humidity}
           value={`${weather.main.humidity}%`}
+          theme={theme}
         />
         <WeatherDetail
-          icon={<WindIcon className="w-5 h-5 text-gray-300" />}
+          icon={<WindIcon className={`w-5 h-5 ${theme.colors.icon}`} />}
           label={t.windSpeed}
           value={`${weather.wind.speed} ${windUnit} ${getWindDirection(weather.wind.deg)}`}
+          theme={theme}
         />
         <WeatherDetail
-          icon={<PressureIcon className="w-5 h-5 text-yellow-300" />}
+          icon={<PressureIcon className={`w-5 h-5 ${theme.colors.icon}`} />}
           label={t.pressure}
           value={`${weather.main.pressure} hPa`}
+          theme={theme}
         />
         <WeatherDetail
-          icon={<VisibilityIcon className="w-5 h-5 text-purple-300" />}
+          icon={<VisibilityIcon className={`w-5 h-5 ${theme.colors.icon}`} />}
           label={t.visibility}
           value={`${visibility} ${visibilityUnit}`}
+          theme={theme}
         />
       </div>
 
       {/* Sun Times */}
-      <div className="flex justify-between items-center pt-4 border-t border-white/20">
+      <div className={`flex justify-between items-center pt-4 border-t ${theme.isDarkMode ? 'border-white/20' : 'border-black/20'}`}>
         <div className="flex items-center space-x-2">
-          <SunriseIcon className="w-6 h-6 text-orange-300" />
+          <SunriseIcon className={`w-6 h-6 ${theme.colors.icon}`} />
           <div>
-            <p className="text-white/60 text-xs">{t.sunrise}</p>
-            <p className="text-white text-sm font-medium">
+            <p className={`text-xs ${theme.colors.text.muted}`}>{t.sunrise}</p>
+            <p className={`text-sm font-medium ${theme.colors.text.primary}`}>
               {formatTime(weather.sys.sunrise, weather.timezone, language)}
             </p>
           </div>
         </div>
         
         <div className="flex items-center space-x-2">
-          <SunsetIcon className="w-6 h-6 text-orange-400" />
+          <SunsetIcon className={`w-6 h-6 ${theme.colors.icon}`} />
           <div>
-            <p className="text-white/60 text-xs">{t.sunset}</p>
-            <p className="text-white text-sm font-medium">
+            <p className={`text-xs ${theme.colors.text.muted}`}>{t.sunset}</p>
+            <p className={`text-sm font-medium ${theme.colors.text.primary}`}>
               {formatTime(weather.sys.sunset, weather.timezone, language)}
             </p>
           </div>
@@ -119,13 +126,13 @@ const WeatherCard = ({ weather, language = 'en', unit = 'metric' }) => {
   )
 }
 
-const WeatherDetail = ({ icon, label, value }) => {
+const WeatherDetail = ({ icon, label, value, theme }) => {
   return (
-    <div className="flex items-center space-x-3 p-3 rounded-lg bg-white/5">
+    <div className={`flex items-center space-x-3 p-3 rounded-lg ${theme.colors.card.primary}`}>
       {icon}
       <div>
-        <p className="text-white/60 text-xs">{label}</p>
-        <p className="text-white text-sm font-medium">{value}</p>
+        <p className={`text-xs ${theme.colors.text.muted}`}>{label}</p>
+        <p className={`text-sm font-medium ${theme.colors.text.primary}`}>{value}</p>
       </div>
     </div>
   )

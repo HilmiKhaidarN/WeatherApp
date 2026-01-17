@@ -1,7 +1,10 @@
 import React from 'react'
+import { useTheme } from '../contexts/ThemeContext'
 import { getAQILevel } from '../utils/weatherTheme'
 
 const AQICard = ({ airQuality, language = 'en' }) => {
+  const theme = useTheme()
+  
   if (!airQuality || !airQuality.list || airQuality.list.length === 0) {
     return null
   }
@@ -79,8 +82,8 @@ const AQICard = ({ airQuality, language = 'en' }) => {
   ]
 
   return (
-    <div className="glass-effect rounded-2xl p-6 card-shadow animate-slide-up">
-      <h3 className="text-xl font-semibold text-white mb-4">{t.title}</h3>
+    <div className={`rounded-2xl p-6 card-shadow animate-slide-up ${theme.colors.glass}`}>
+      <h3 className={`text-xl font-semibold mb-4 ${theme.colors.text.primary}`}>{t.title}</h3>
       
       {/* AQI Level */}
       <div className="text-center mb-6">
@@ -90,12 +93,12 @@ const AQICard = ({ airQuality, language = 'en' }) => {
             {aqiInfo.label}
           </span>
         </div>
-        <p className="text-white/60 text-sm">AQI: {aqi}</p>
+        <p className={`text-sm ${theme.colors.text.muted}`}>AQI: {aqi}</p>
       </div>
 
       {/* AQI Scale */}
       <div className="mb-6">
-        <div className="flex justify-between text-xs text-white/60 mb-2">
+        <div className={`flex justify-between text-xs mb-2 ${theme.colors.text.muted}`}>
           <span>1</span>
           <span>2</span>
           <span>3</span>
@@ -104,7 +107,7 @@ const AQICard = ({ airQuality, language = 'en' }) => {
         </div>
         <div className="h-2 rounded-full bg-gradient-to-r from-green-400 via-yellow-400 via-orange-400 via-red-400 to-purple-400 relative">
           <div 
-            className="absolute top-0 w-3 h-3 bg-white rounded-full border-2 border-gray-800 transform -translate-y-0.5"
+            className={`absolute top-0 w-3 h-3 rounded-full border-2 transform -translate-y-0.5 ${theme.isDarkMode ? 'bg-white border-gray-800' : 'bg-black border-gray-200'}`}
             style={{ left: `${((aqi - 1) / 4) * 100}%` }}
           ></div>
         </div>
@@ -112,16 +115,16 @@ const AQICard = ({ airQuality, language = 'en' }) => {
 
       {/* Air Components */}
       <div>
-        <h4 className="text-lg font-medium text-white mb-3">{t.components}</h4>
+        <h4 className={`text-lg font-medium mb-3 ${theme.colors.text.primary}`}>{t.components}</h4>
         <div className="grid grid-cols-2 gap-3">
           {componentsList.map(component => {
             const level = getComponentLevel(component.key, component.value)
             const colorClass = getLevelColor(level)
             
             return (
-              <div key={component.key} className="p-3 rounded-lg bg-white/5">
+              <div key={component.key} className={`p-3 rounded-lg ${theme.colors.card.primary}`}>
                 <div className="flex justify-between items-center">
-                  <span className="text-white/80 text-sm">{component.label}</span>
+                  <span className={`text-sm ${theme.colors.text.secondary}`}>{component.label}</span>
                   <div className={`w-2 h-2 rounded-full ${colorClass.replace('text-', 'bg-')}`}></div>
                 </div>
                 <p className={`font-semibold ${colorClass} text-sm`}>
@@ -134,8 +137,8 @@ const AQICard = ({ airQuality, language = 'en' }) => {
       </div>
 
       {/* Health Recommendation */}
-      <div className="mt-4 p-3 rounded-lg bg-white/5">
-        <p className="text-white/80 text-sm">
+      <div className={`mt-4 p-3 rounded-lg ${theme.colors.card.primary}`}>
+        <p className={`text-sm ${theme.colors.text.secondary}`}>
           {getHealthRecommendation(aqi, language)}
         </p>
       </div>

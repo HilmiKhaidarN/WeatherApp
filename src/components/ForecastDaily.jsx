@@ -1,9 +1,12 @@
 import React from 'react'
+import { useTheme } from '../contexts/ThemeContext'
 import { getWeatherIcon } from '../utils/weatherTheme'
 import { formatDateShort } from '../utils/formatDate'
 import { DropletIcon } from './Icons'
 
 const ForecastDaily = ({ forecast, language = 'en', unit = 'metric' }) => {
+  const theme = useTheme()
+  
   if (!forecast || !forecast.list) return null
 
   const texts = {
@@ -28,11 +31,11 @@ const ForecastDaily = ({ forecast, language = 'en', unit = 'metric' }) => {
   const dailyData = groupForecastByDay(forecast.list)
 
   return (
-    <div className="glass-effect rounded-2xl p-6 card-shadow animate-slide-up">
-      <h3 className="text-xl font-semibold text-white mb-6">{t.title}</h3>
+    <div className={`rounded-2xl p-6 card-shadow animate-slide-up ${theme.colors.glass}`}>
+      <h3 className={`text-xl font-semibold mb-6 ${theme.colors.text.primary}`}>{t.title}</h3>
       
       {/* Temperature Chart - Simple Visual */}
-      <div className="mb-6 p-4 bg-white/5 rounded-xl">
+      <div className={`mb-6 p-4 rounded-xl ${theme.colors.card.primary}`}>
         <div className="flex justify-between items-end h-32 space-x-2">
           {dailyData.slice(0, 7).map((day, index) => {
             const maxTemp = Math.round(day.maxTemp)
@@ -41,20 +44,20 @@ const ForecastDaily = ({ forecast, language = 'en', unit = 'metric' }) => {
             
             return (
               <div key={day.dt} className="flex-1 flex flex-col items-center">
-                <div className="text-white text-xs mb-2 font-medium">{maxTemp}{tempUnit}</div>
+                <div className={`text-xs mb-2 font-medium ${theme.colors.text.primary}`}>{maxTemp}{tempUnit}</div>
                 <div 
-                  className="w-full bg-gradient-to-t from-blue-300 to-blue-100 rounded-t transition-all duration-300"
+                  className={`w-full rounded-t transition-all duration-300 ${theme.isDarkMode ? 'bg-gradient-to-t from-gray-400 to-gray-200' : 'bg-gradient-to-t from-gray-600 to-gray-400'}`}
                   style={{ height: `${height}px` }}
                 ></div>
-                <div className="text-white/60 text-xs mt-2">{minTemp}{tempUnit}</div>
+                <div className={`text-xs mt-2 ${theme.colors.text.muted}`}>{minTemp}{tempUnit}</div>
               </div>
             )
           })}
         </div>
-        <div className="flex justify-between mt-4 pt-2 border-t border-white/10">
+        <div className={`flex justify-between mt-4 pt-2 border-t ${theme.isDarkMode ? 'border-white/10' : 'border-black/10'}`}>
           {dailyData.slice(0, 7).map((day) => (
             <div key={day.dt} className="flex-1 text-center">
-              <span className="text-white/60 text-xs">
+              <span className={`text-xs ${theme.colors.text.muted}`}>
                 {formatDateShort(day.dt, language).split(' ')[0]}
               </span>
             </div>
@@ -71,6 +74,7 @@ const ForecastDaily = ({ forecast, language = 'en', unit = 'metric' }) => {
             isToday={index === 0}
             language={language}
             tempUnit={tempUnit}
+            theme={theme}
           />
         ))}
       </div>
@@ -78,7 +82,7 @@ const ForecastDaily = ({ forecast, language = 'en', unit = 'metric' }) => {
   )
 }
 
-const DailyItem = ({ data, isToday, language, tempUnit }) => {
+const DailyItem = ({ data, isToday, language, tempUnit, theme }) => {
   const texts = {
     en: { today: 'Today' },
     id: { today: 'Hari ini' }
@@ -88,11 +92,11 @@ const DailyItem = ({ data, isToday, language, tempUnit }) => {
   const pop = Math.round(data.pop * 100)
 
   return (
-    <div className="flex items-center justify-between p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-colors duration-200">
+    <div className={`flex items-center justify-between p-3 rounded-lg transition-colors duration-200 ${theme.colors.card.primary} ${theme.colors.card.hover}`}>
       {/* Day */}
       <div className="flex-1">
-        <p className="text-white font-medium">{dayLabel}</p>
-        <p className="text-white/60 text-sm capitalize">{data.description}</p>
+        <p className={`font-medium ${theme.colors.text.primary}`}>{dayLabel}</p>
+        <p className={`text-sm capitalize ${theme.colors.text.muted}`}>{data.description}</p>
       </div>
       
       {/* Weather Icon */}
@@ -107,17 +111,17 @@ const DailyItem = ({ data, isToday, language, tempUnit }) => {
       {/* Precipitation */}
       {pop > 0 && (
         <div className="flex items-center space-x-1 mr-4">
-          <DropletIcon className="w-4 h-4 text-blue-300" />
-          <span className="text-blue-300 text-sm">{pop}%</span>
+          <DropletIcon className={`w-4 h-4 ${theme.colors.icon}`} />
+          <span className={`text-sm ${theme.colors.text.accent}`}>{pop}%</span>
         </div>
       )}
       
       {/* Temperature Range */}
       <div className="flex items-center space-x-2 text-right">
-        <span className="text-white font-semibold">
+        <span className={`font-semibold ${theme.colors.text.primary}`}>
           {Math.round(data.maxTemp)}{tempUnit}
         </span>
-        <span className="text-white/60">
+        <span className={theme.colors.text.muted}>
           {Math.round(data.minTemp)}{tempUnit}
         </span>
       </div>

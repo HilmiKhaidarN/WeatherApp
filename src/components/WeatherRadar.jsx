@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useTheme } from '../contexts/ThemeContext'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
@@ -24,6 +25,7 @@ L.Icon.Default.mergeOptions({
 })
 
 const WeatherRadar = ({ location, language = 'en' }) => {
+  const theme = useTheme()
   const [activeLayer, setActiveLayer] = useState('precipitation')
   const [opacity, setOpacity] = useState(0.6)
   const [mapType, setMapType] = useState('street') // street, satellite
@@ -174,15 +176,15 @@ const WeatherRadar = ({ location, language = 'en' }) => {
   }
 
   return (
-    <div className="glass-effect rounded-2xl p-6 card-shadow animate-slide-up">
+    <div className={`rounded-2xl p-6 card-shadow animate-slide-up ${theme.colors.glass}`}>
       <div className="flex justify-between items-center mb-6">
-        <h3 className="text-xl font-semibold text-white">{t.title}</h3>
+        <h3 className={`text-xl font-semibold ${theme.colors.text.primary}`}>{t.title}</h3>
         
         {/* Map Type Toggle */}
         <div className="flex items-center space-x-2">
           <button
             onClick={() => setMapType(mapType === 'street' ? 'satellite' : 'street')}
-            className="px-3 py-2 bg-white/10 text-white rounded-lg border border-white/20 hover:bg-white/20 transition-colors duration-200 text-sm flex items-center space-x-2"
+            className={`px-3 py-2 rounded-lg transition-colors duration-200 text-sm flex items-center space-x-2 ${theme.colors.button.secondary}`}
           >
             {mapType === 'street' ? (
               <>
@@ -201,16 +203,16 @@ const WeatherRadar = ({ location, language = 'en' }) => {
 
       {/* Advanced Layer Selector */}
       <div className="mb-6">
-        <h4 className="text-white/80 text-sm font-medium mb-3">{language === 'en' ? 'WEATHER MAPS' : 'PETA CUACA'}</h4>
+        <h4 className={`text-sm font-medium mb-3 ${theme.colors.text.secondary}`}>{language === 'en' ? 'WEATHER MAPS' : 'PETA CUACA'}</h4>
         <div className="grid grid-cols-3 md:grid-cols-5 gap-2">
           {Object.entries(weatherLayers).map(([key, layer]) => (
             <button
               key={key}
               onClick={() => setActiveLayer(key)}
-              className={`p-3 rounded-xl transition-all duration-200 text-center ${
+              className={`p-3 rounded-xl transition-all duration-200 text-center border-2 ${
                 activeLayer === key
-                  ? 'bg-white/20 text-white border-2 border-white/30 shadow-lg'
-                  : 'bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border-2 border-transparent'
+                  ? `${theme.colors.button.active} shadow-lg`
+                  : `${theme.colors.card.primary} ${theme.colors.card.hover} ${theme.colors.text.muted} border-transparent`
               }`}
             >
               <div className="flex justify-center mb-2">{layer.icon}</div>
@@ -223,8 +225,8 @@ const WeatherRadar = ({ location, language = 'en' }) => {
       {/* Opacity Control */}
       <div className="mb-4">
         <div className="flex justify-between items-center mb-2">
-          <label className="text-white/80 text-sm">{t.opacity}</label>
-          <span className="text-white/60 text-sm">{Math.round(opacity * 100)}%</span>
+          <label className={`text-sm ${theme.colors.text.secondary}`}>{t.opacity}</label>
+          <span className={`text-sm ${theme.colors.text.muted}`}>{Math.round(opacity * 100)}%</span>
         </div>
         <input
           type="range"
@@ -233,19 +235,19 @@ const WeatherRadar = ({ location, language = 'en' }) => {
           step="0.1"
           value={opacity}
           onChange={(e) => setOpacity(parseFloat(e.target.value))}
-          className="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer slider"
+          className={`w-full h-2 rounded-lg appearance-none cursor-pointer slider ${theme.isDarkMode ? 'bg-white/20' : 'bg-black/20'}`}
         />
       </div>
 
       {/* Map Container */}
-      <div className="h-96 rounded-xl overflow-hidden border border-white/20 relative">
+      <div className={`h-96 rounded-xl overflow-hidden relative ${theme.isDarkMode ? 'border border-white/20' : 'border border-black/20'}`}>
         {/* Layer Info Badge */}
-        <div className="absolute top-4 left-4 z-10 bg-black/50 backdrop-blur-sm rounded-lg px-3 py-2">
+        <div className={`absolute top-4 left-4 z-10 backdrop-blur-sm rounded-lg px-3 py-2 ${theme.isDarkMode ? 'bg-black/50' : 'bg-white/50'}`}>
           <div className="flex items-center space-x-2">
-            <div className="text-white">{weatherLayers[activeLayer].icon}</div>
+            <div className={theme.colors.text.primary}>{weatherLayers[activeLayer].icon}</div>
             <div>
-              <div className="text-white text-sm font-medium">{weatherLayers[activeLayer].name}</div>
-              <div className="text-white/60 text-xs">Opacity: {Math.round(opacity * 100)}%</div>
+              <div className={`text-sm font-medium ${theme.colors.text.primary}`}>{weatherLayers[activeLayer].name}</div>
+              <div className={`text-xs ${theme.colors.text.muted}`}>Opacity: {Math.round(opacity * 100)}%</div>
             </div>
           </div>
         </div>
@@ -295,13 +297,13 @@ const WeatherRadar = ({ location, language = 'en' }) => {
       </div>
 
       {/* Enhanced Legend */}
-      <div className="mt-4 p-4 bg-white/5 rounded-lg">
+      <div className={`mt-4 p-4 rounded-lg ${theme.colors.card.primary}`}>
         <div className="flex justify-between items-center mb-3">
-          <h4 className="text-white font-medium text-sm flex items-center space-x-2">
+          <h4 className={`font-medium text-sm flex items-center space-x-2 ${theme.colors.text.primary}`}>
             <div>{weatherLayers[activeLayer].icon}</div>
             <span>{weatherLayers[activeLayer].name}</span>
           </h4>
-          <div className="text-white/60 text-xs flex items-center space-x-1">
+          <div className={`text-xs flex items-center space-x-1 ${theme.colors.text.muted}`}>
             {mapType === 'street' ? (
               <>
                 <MapIcon className="w-3 h-3" />
@@ -316,7 +318,7 @@ const WeatherRadar = ({ location, language = 'en' }) => {
           </div>
         </div>
         
-        <div className="text-white/70 text-sm">
+        <div className={`text-sm ${theme.colors.text.secondary}`}>
           <div className="flex justify-between items-center mb-2">
             <span>📍 {t.currentLocation}</span>
             {activeLayer === 'wind' && <span>↑ Wind Direction</span>}
